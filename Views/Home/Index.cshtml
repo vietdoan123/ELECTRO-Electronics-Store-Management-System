@@ -1,0 +1,138 @@
+﻿@{
+    ViewBag.Title = "View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@Html.Action("MenuProductCategory", "Menu")
+@Html.Action("MenuNewProdCate", "Menu")
+
+<!-- HOT DEAL SECTION -->
+<div id="hot-deal" class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="hot-deal">
+                    <ul class="hot-deal-countdown">
+                        <li>
+                            <div>
+                                <h3 id="dayCountdown"></h3>
+                                <span>Ngày</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div>
+                                <h3 id="hourCountdown"></h3>
+                                <span>Giờ</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div>
+                                <h3 id="minsCountdown"></h3>
+                                <span>Phút</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div>
+                                <h3 id="secsCountdown"></h3>
+                                <span>Giây</span>
+                            </div>
+                        </li>
+                    </ul>
+                    <h2 class="text-uppercase">Deal sốc trong tuần</h2>
+                    <p>Bộ sưu tập ưu đãi 50%</p>
+                    <a class="primary-btn cta-btn" href="/san-pham">Mua ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Action("MenuSaleProdCate", "Menu")
+
+<!-- SẢN PHẨM BÁN CHẠY -->
+<div class="section">
+    <div class="container">
+        <div class="row">
+            @for (int i = 0; i < 3; i++) // Sử dụng vòng lặp để giảm trùng lặp
+            {
+                <div class="col-md-4 col-xs-6">
+                    <div class="section-title">
+                        <h4 class="title">Sản phẩm bán chạy @i</h4>
+                        <div class="section-nav">
+                            <div id="slick-nav-@i" class="products-slick-nav"></div>
+                        </div>
+                    </div>
+                    <div class="products-widget-slick" data-nav="#slick-nav-@i">
+                        <div>
+                            @Html.Action("AllProductItemsSale", "Product", new { top = i * 3 })
+                        </div>
+                        <div>
+                            @Html.Action("AllProductItemsSale", "Product", new { top = (i * 3) + 3 })
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+    function countdown() {
+        var endDate = new Date("December 31, 2024 00:00:00").getTime();
+        var now = new Date().getTime();
+        var distance = endDate - now;
+
+        if (distance < 0) {
+            document.getElementById("dayCountdown").innerHTML = "00";
+            document.getElementById("hourCountdown").innerHTML = "00";
+            document.getElementById("minsCountdown").innerHTML = "00";
+            document.getElementById("secsCountdown").innerHTML = "00";
+            alert("Deal đã kết thúc! Hãy quay lại sau để xem những ưu đãi mới.");
+            return;
+        }
+
+        var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("dayCountdown").innerHTML = days;
+        document.getElementById("hourCountdown").innerHTML = hours;
+        document.getElementById("minsCountdown").innerHTML = minutes;
+        document.getElementById("secsCountdown").innerHTML = seconds;
+
+        setTimeout(countdown, 1000);
+    }
+    countdown();
+
+    // Lazy load hình ảnh
+    document.addEventListener("DOMContentLoaded", function () {
+        var lazyloadImages = document.querySelectorAll(".lazy-load");
+        var lazyloadThrottleTimeout;
+
+        function lazyload() {
+            if (lazyloadThrottleTimeout) {
+                clearTimeout(lazyloadThrottleTimeout);
+            }
+
+            lazyloadThrottleTimeout = setTimeout(function () {
+                var scrollTop = window.pageYOffset;
+                lazyloadImages.forEach(function (img) {
+                    if (img.offsetTop < (window.innerHeight + scrollTop)) {
+                        img.src = img.dataset.src;
+                        img.classList.remove('lazy-load');
+                    }
+                });
+                if (lazyloadImages.length == 0) {
+                    document.removeEventListener("scroll", lazyload);
+                    window.removeEventListener("resize", lazyload);
+                    window.removeEventListener("orientationChange", lazyload);
+                }
+            }, 20);
+        }
+
+        document.addEventListener("scroll", lazyload);
+        window.addEventListener("resize", lazyload);
+        window.addEventListener("orientationChange", lazyload);
+    });
+</script>

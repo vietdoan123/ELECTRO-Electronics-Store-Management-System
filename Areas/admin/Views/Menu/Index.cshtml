@@ -1,0 +1,165 @@
+﻿@model IEnumerable<ShopElectronic.Models.EntityFramework.Menu>
+@{
+    ViewBag.Title = "Quản lý menu";
+    Layout = "~/Areas/admin/Views/Shared/_Layout.cshtml";
+}
+
+@section NavigationHeader{
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="/admin/Home" class="nav-link">Trang chủ</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="/admin/Menu" class="nav-link">Menu</a>
+        </li>
+    </ul>
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>Quản lý Menu</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a href="/admin/Home">Home</a>
+                    </li>
+                    <li class="breadcrumb-item active">Menu</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+    <!-- Default box -->
+    <div class="card">
+        <div class="card-header">
+            <h3 style="text-align:center">Danh sách Menu</h3>
+
+            <div class="card-tools">
+                <a href="/admin/menu/add" class="btn btn-success">Thêm mới</a>
+            </div>
+        </div>
+        <div class="card-body">
+
+            <table class="table table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên danh mục menu</th>
+                        <th>Thứ tự</th>
+                        <th>Hiển thị</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        var i = 1;
+                        foreach (var item in Model)
+                        {
+                            var strCheck = item.IsActive ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+                            <tr id="row_@item.Id">
+                                <td>@i</td>
+                                <td>@item.Title</td>
+                                <td>@item.Position</td>
+                                <td class="text-center">
+                                    <a href='#' data-id="@item.Id" class="activeMode">@Html.Raw(strCheck)</a>
+                                </td>
+                                <td>
+                                    <a href="/admin/menu/edit/@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                    <a href="#" data-id="@item.Id" class="btn btn-sm btn-outline-danger delete" aria-label="Xóa mục này">Xóa</a>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5">Không có dữ liệu hiển thị.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+    <!-- /.card -->
+
+</section>
+<!-- Nhúng từ CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autoNumeric/1.9.26/autoNumeric.min.js"></script>
+@section scripts{
+    <script>
+        $(document).ready(function () {
+            $('body').on('click', '.delete', function () {
+                var id = $(this).data("id");
+                Swal.fire({
+                    title: 'Bạn có chắc chắn muốn xóa?',
+                    text: "Thao tác này không thể hoàn tác!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Xóa'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/admin/menu/delete',
+                            type: 'POST',
+                            data: { id: id },
+                            success: function (res) {
+                                if (res.success) {
+                                    $('#row_' + id).remove();
+                                    Swal.fire('Xóa thành công!', '', 'success');
+                                } else {
+                                    Swal.fire('Xóa thất bại. Vui lòng thử lại.', '', 'error');
+                                }
+                            },
+                            error: function () {
+                                alert("Có lỗi xảy ra. Vui lòng thử lại.");
+                            }
+                        });
+                    }
+                });
+            });
+
+            $('body').on('click', '.activeMode', function (e) {
+                e.preventDefault();
+                var btn = $(this);
+                var id = btn.data("id");
+                btn.prop('disabled', true);
+                $.ajax({
+                    url: '/admin/menu/IsActive',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (rs) {
+                        if (rs.success) {
+                            btn.html(rs.isActive ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>");
+                        }
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false);
+                    },
+                    error: function () {
+                        alert("Có lỗi xảy ra. Vui lòng thử lại.");
+                    }
+                });
+            });
+        });
+    </script>
+}
+<!-- /.content -->

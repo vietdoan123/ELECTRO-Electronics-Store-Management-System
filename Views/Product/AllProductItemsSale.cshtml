@@ -1,0 +1,27 @@
+﻿@model IEnumerable<ShopElectronic.Models.EntityFramework.Product>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+        var strImage = "";
+        var img = item.ProductImages.FirstOrDefault(x => x.IsDefault);
+        if (img != null)
+        {
+            strImage = img.Image;
+        }
+        <!-- product widget -->
+        <div class="product-widget">
+            <div class="product-img">
+                <img src="@strImage" alt="">
+            </div>
+            <div class="product-body">
+                <p class="product-category">@item.ProductCategory.Title</p>
+                <h3 class="product-name"><a href="/chi-tiet-san-pham/@item.Alias-prod@(item.Id)">@item.Name</a></h3>
+                <h4 class="product-price">
+                    @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.PriceSale, 0) <del class="product-old-price">@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)</del>
+                </h4>
+            </div>
+        </div>
+    }
+}

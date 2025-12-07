@@ -1,0 +1,207 @@
+﻿@model PagedList.PagedList<ShopElectronic.Models.EntityFramework.Product>
+@using PagedList.Mvc;
+@using PagedList;
+
+<!-- BREADCRUMB -->
+<div id="breadcrumb" class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <ul class="breadcrumb-tree">
+                    <li><a href="/">Trang chủ</a></li>
+                    <li class="active">Tất cả</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /BREADCRUMB -->
+<!-- SECTION -->
+<div class="section">
+    <div class="container">
+        <div class="row">
+            <!-- ASIDE -->
+            <div id="aside" class="col-md-3">
+                <div class="aside">
+                    <h3 class="aside-title">Phân loại</h3>
+                    <ul class="sidebar_categories">
+                        @Html.Action("MenuLeft", "Menu")
+                    </ul>
+                </div>
+
+                <div class="aside">
+                    <h3 class="aside-title">Giá tiền <small>(Triệu VND)</small></h3>
+                    <div class="price-filter">
+                        <div id="price-slider"></div>
+                        <div class="input-number price-min">
+                            <input id="price-min" type="number">
+                            <span class="qty-up">+</span>
+                            <span class="qty-down">-</span>
+                        </div>
+                        <span>-</span>
+                        <div class="input-number price-max">
+                            <input id="price-max" type="number">
+                            <span class="qty-up">+</span>
+                            <span class="qty-down">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aside">
+                    <h3 class="aside-title">Bán chạy nhất</h3>
+                    @Html.Action("AllProductItemsSale", "Product", new { top = 0 })
+                </div>
+            </div>
+            <!-- /ASIDE -->
+            <!-- STORE -->
+            <div id="store" class="col-md-9">
+                <div class="store-filter clearfix">
+                    <div class="store-sort">
+                        <label>
+                            Sort By:
+                            <select class="input-select">
+                                <option value="0">Popular</option>
+                                <option value="1">Position</option>
+                            </select>
+                        </label>
+                        <label>
+                            Show:
+                            <select class="input-select">
+                                <option value="0">20</option>
+                                <option value="1">50</option>
+                            </select>
+                        </label>
+                    </div>
+                    <ul class="store-grid">
+                        <li class="active"><i class="fa fa-th"></i></li>
+                        <li><a href="#"><i class="fa fa-th-list"></i></a></li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var strImage = "";
+                            var img = item.ProductImages.FirstOrDefault(x => x.IsDefault);
+                            if (img != null)
+                            {
+                                strImage = img.Image;
+                            }
+
+                            <!-- product -->
+                            <div class="col-md-4 col-xs-6">
+                                <div class="product">
+                                    <div class="product-img">
+                                        <img src="@strImage" alt="@item.Name">
+                                        <div class="product-label">
+                                            @if (item.PriceSale > 0)
+                                            {
+                                                <span class="sale">SALE</span>
+                                            }
+                                            @{
+                                                DateTime currentDate = item.CreateDate;
+                                                DateTime compareDate = DateTime.Now.AddDays(-30);
+                                            }
+                                            @if (currentDate > compareDate)
+                                            {
+                                                <span class="new">NEW</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="product-body">
+                                        <p class="product-category">@item.ProductCategory.Title</p>
+                                        <h3 class="product-name"><a href="/chi-tiet-san-pham/@item.Alias-prod@(item.Id)">@item.Name</a></h3>
+                                        <h4 class="product-price">
+                                            @if (item.PriceSale > 0)
+                                            {
+                                                @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.PriceSale, 0)
+                                                <del class="product-old-price">@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)</del>
+                                            }
+                                            else
+                                            {
+                                                @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)
+                                            }
+                                        </h4>
+                                        <div class="product-rating">
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                            <i class="fa fa-star"></i>
+                                        </div>
+                                        <div class="product-btns">
+                                            <button class="add-to-wishlist">
+                                                <i class="fa fa-heart-o"></i><span class="tooltipp">add to wishlist</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="add-to-cart">
+                                        <button class="add-to-cart-btn btnAddToCart" data-product-id="@item.Id">
+                                            <i class="fa fa-shopping-cart"></i> thêm vào giỏ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clearfix visible-sm visible-xs"></div>
+                        }
+                    }
+                </div>
+
+                <div class="store-filter clearfix">
+                    <span class="store-qty">Hiển thị 20-100 sản phẩm</span>
+                    @Html.PagedListPager(Model, page => Url.Action("Index", new { page }), new PagedListRenderOptions
+                    {
+                        UlElementClasses = new string[] { "store-pagination" }
+                    })
+                </div>
+            </div>
+            <!-- /STORE -->
+        </div>
+    </div>
+</div>
+<!-- /SECTION -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+    // Hàm để lấy số lượng giỏ hàng
+        function updateCartCount() {
+            $.ajax({
+                url: '/Cart/ShowCountNum', // Đảm bảo gọi đúng URL
+                type: 'GET',
+                success: function (data) {
+                    // Cập nhật số lượng giỏ hàng
+                    $('.qty').text(data.Count);
+                },
+                error: function () {
+                    console.error('Không thể lấy số lượng giỏ hàng');
+                }
+            });
+        }
+
+        // Gọi hàm để cập nhật số lượng giỏ hàng khi trang được tải
+        updateCartCount();
+
+        // Lắng nghe sự kiện click trên nút thêm vào giỏ hàng
+        $(document).on('click', '.add-to-cart-btn', function () {
+            var productId = $(this).data('product-id'); // Lấy ID sản phẩm từ thuộc tính data
+            addToCart(productId); // Gọi hàm thêm sản phẩm vào giỏ hàng
+        });
+
+        // Hàm thêm sản phẩm vào giỏ hàng
+        function addToCart(productId) {
+            $.ajax({
+                url: '/Cart/AddToCart',
+                type: 'POST',
+                data: { id: productId, quantity: 1 }, // Giả sử bạn thêm 1 sản phẩm mỗi lần
+                success: function () {
+                    updateCartCount(); // Cập nhật số lượng sau khi thêm sản phẩm
+                },
+                error: function () {
+                    console.error('Không thể thêm sản phẩm vào giỏ hàng');
+                }
+            });
+        }
+    });
+</script>

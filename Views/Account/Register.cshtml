@@ -1,0 +1,169 @@
+﻿@model ShopElectronic.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Đăng Ký";
+}
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        margin: 40px 0;
+        font-size: 32px;
+        font-weight: bold;
+    }
+
+    .form-container {
+        width: 40%;
+        margin: 0 auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        font-weight: 500;
+        display: block;
+        font-size: 16px;
+    }
+
+    .form-control {
+        border: none;
+        background-color: #E9ECEF;
+        padding: 14px;
+        font-size: 16px;
+        width: 100%;
+    }
+
+    .btn-submit {
+        width: 100%;
+        border-radius: 25px;
+        background-color: #dc3545;
+        color: white;
+        padding: 12px;
+        font-size: 18px;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 4px rgba(0, 0, 0, 0.2);
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-submit:hover {
+            background-color: #c82333;
+        }
+
+    .form-group-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-section {
+        margin-bottom: 20px;
+    }
+
+    .text-danger {
+        font-size: 14px;
+    }
+</style>
+@using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+{
+    @Html.AntiForgeryToken()
+    <hr />
+
+    <div class="form-container">
+        <!-- Personal Information Section -->
+        <div class="form-section">
+            <div class="form-group">
+                @Html.LabelFor(m => m.FullName)
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Nhập họ và tên", required = "required" })
+                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Email)
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Nhập địa chỉ email", required = "required" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Phone)
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "Nhập số điện thoại", required = "required" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <!-- Password Section -->
+        <div class="form-section">
+            <div class="form-group">
+                @Html.LabelFor(m => m.Password)
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Nhập mật khẩu", required = "required" })
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.ConfirmPassword)
+                @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Xác nhận mật khẩu", required = "required" })
+                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <!-- Terms and Conditions Checkbox -->
+        <div class="form-group form-group-checkbox">
+            @Html.CheckBoxFor(m => m.TermsAccepted, new { id = "terms" })
+            <label for="terms">
+                Tôi đồng ý với các <a href="#"><u>điều khoản</u></a> của cửa hàng
+            </label>
+            @Html.ValidationMessageFor(m => m.TermsAccepted, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-group">
+            <input type="submit" class="btn-submit" value="Đăng Ký" />
+        </div>
+    </div>
+}
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <div id="successModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Đăng ký thành công</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>@ViewBag.SuccessMessage</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-dismiss="modal" onclick="redirectToLogin()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+        var successMessage = $('#successModal .modal-body p').text().trim();
+
+        if (successMessage !== '') {
+            $('#successModal').modal('show');
+        }
+    });
+
+    function redirectToLogin() {
+        window.location.href = '@Url.Action("Login", "Account")';
+    }
+</script>

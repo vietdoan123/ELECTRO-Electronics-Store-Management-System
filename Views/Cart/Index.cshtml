@@ -1,0 +1,124 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/assets/css/cart.css" rel="stylesheet" />
+<div id="breadcrumb" class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <ul class="breadcrumb-tree">
+                    <li><a href="/">Trang chủ</a></li>
+                    <li class="active">Giỏ hàng</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12" id="load_data">
+            @Html.Action("Show_Cart_Items", "Cart")
+        </div>
+        <div class="col-md-12">
+            @if (ViewBag.CheckCart != null && ViewBag.CheckCart)
+            {
+                <div class="text-right cart-btns">
+                    <a href="#" id="btnClearCart" class="btn btn-danger">Xóa hết</a>
+                    <a href="/thanh-toan" class="btn btn-success">Thanh toán <i class="fa fa-arrow-circle-right"></i></a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+        function updateCartDisplay() {
+            location.reload(); // Reload the page to refresh cart content
+        }
+
+        function updateCartCount() {
+            $.ajax({
+                url: '/Cart/ShowCountNum',
+                type: 'GET',
+                success: function (data) {
+                    $('.qty').text(data.Count);
+                },
+                error: function () {
+                    console.error('Không thể lấy số lượng giỏ hàng');
+                }
+            });
+        }
+
+        function checkCartStatus() {
+            $.ajax({
+                url: '/Cart/Show_Cart_Items',
+                type: 'GET',
+                success: function (data) {
+                    // Kiểm tra xem giỏ hàng có sản phẩm nào không
+                    if (data.length === 0) {
+                        // Nếu giỏ hàng rỗng, ẩn nút xóa hết và thanh toán
+                        $('.cart-btns').hide();
+                    } else {
+                        // Nếu có sản phẩm, hiện nút
+                        $('.cart-btns').show();
+                    }
+                },
+                error: function () {
+                    console.error('Không thể kiểm tra trạng thái giỏ hàng');
+                }
+            });
+        }
+
+        // Gọi hàm để cập nhật số lượng giỏ hàng khi trang được tải
+        updateCartCount();
+        checkCartStatus(); // Kiểm tra trạng thái giỏ hàng ngay khi tải trang
+
+        // Xóa sản phẩm khỏi giỏ hàng
+        $(document).on('click', '.btnDelete', function (e) {
+            e.preventDefault();
+            var productId = $(this).data("id");
+
+            $.ajax({
+                url: '/Cart/Delete',
+                type: 'POST',
+                data: { id: productId },
+                success: function (result) {
+                    if (result.Success) {
+                        // Kiểm tra lại trạng thái giỏ hàng
+                        checkCartStatus(); // Kiểm tra lại trạng thái giỏ hàng
+                        updateCartDisplay(); // Cập nhật giỏ hàng
+                    } else {
+                        alert("Lỗi: " + result.Message);
+                    }
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra khi xóa sản phẩm.");
+                }
+            });
+        });
+
+        // Clear all items
+        $('#btnClearCart').click(function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: '/Cart/DeleteAll',
+                type: 'POST',
+                success: function (response) {
+                    if (response.Success) {
+                        updateCartDisplay();
+                    } else {
+                        alert("Failed to clear cart.");
+                    }
+                },
+                error: function () {
+                    alert("Error occurred while clearing cart.");
+                }
+            });
+        });
+    });
+</script>

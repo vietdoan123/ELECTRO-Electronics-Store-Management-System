@@ -1,0 +1,271 @@
+﻿@model PagedList.IPagedList<ShopElectronic.Models.EntityFramework.Product>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    Layout = "~/Areas/admin/Views/Shared/_Layout.cshtml";
+}
+
+@section NavigationHeader {
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="/admin/Home" class="nav-link">Trang chủ</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="/admin/products" class="nav-link">@ViewBag.Title</a>
+        </li>
+    </ul>
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>Quản lý sản phẩm</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="/admin/Home">Home</a></li>
+                    <li class="breadcrumb-item active">@ViewBag.Title</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<section class="content">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-center">Danh sách sản phẩm</h3>
+            <div class="card-tools">
+                <a href="/admin/products/add" class="btn btn-success">Thêm sản phẩm</a>
+                <a href="#" class="btn btn-danger" id="deleteMultiplies">Xóa các mục đã chọn</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="SelectAll" /></th>
+                        <th>STT</th>
+                        <th>Hình ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th>Số lượng</th>
+                        <th>Giá</th>
+                        <th>Ngày tạo</th>
+                        <th>Home</th>
+                        <th>Sale</th>
+                        <th>Hiển thị</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int page = ViewBag.Page ?? 1;
+                        int pageSize = ViewBag.PageSize ?? 10;
+                        int i = ((page - 1) * pageSize) + 1;
+                        foreach (var item in Model)
+                        {
+                            var strCheck = item.IsActive ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+                            var strCheckHome = item.IsHome ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+                            var strCheckSale = item.IsSale ? "<i class='fa fa-check text-success'></i>" : "<i class='fas fa-times text-danger'></i>";
+                            var strImg = "";
+                            var CheckImage = item.ProductImages.FirstOrDefault(x => x.IsDefault);
+                            if (CheckImage != null)
+                            {
+                                strImg = CheckImage.Image;
+                            }
+                            <tr id="trow_@item.Id">
+                                <td><input type="checkbox" class="cbkItem" value="@item.Id" /></td>
+                                <td>@i</td>
+                                <td><img class="imgproduct" data-id="@item.Id" src="@strImg" width="50" /></td>
+                                <td>@item.Name</td>
+                                <td>@item.ProductCategory.Title</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.Price.ToString("N0") VNĐ</td>
+                                <td>@item.CreateDate.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">
+                                    <a href="#" data-id="@item.Id" class="btnHome">@Html.Raw(strCheckHome)</a>
+                                </td>
+                                <td class="text-center">
+                                    <a href="#" data-id="@item.Id" class="btnSale">@Html.Raw(strCheckSale)</a>
+                                </td>
+                                <td class="text-center">
+                                    <a href="#" data-id="@item.Id" class="btnActive">@Html.Raw(strCheck)</a>
+                                </td>
+                                <td>
+                                    <a href="#" data-id="@item.Id" class="btn btn-sm imgproduct"><i class="fas fa-images text-info"></i></a>
+                                    <a href="/admin/Products/edit/@item.Id" class="btn btn-sm"><i class="fa fa-edit text-primary"></i></a>
+                                    <a href="#" data-id="@item.Id" class="btn btn-sm btnDelete"><i class="fa fa-trash text-danger"></i></a>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="12" class="text-center">Không có bản ghi nào!</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @Html.PagedListPager(Model, page => Url.Action("Index", new { page }))
+        </div>
+    </div>
+</section>
+
+<!-- Modal hiển thị ảnh sản phẩm -->
+<div class="modal fade" id="productModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Quản lý ảnh sản phẩm</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBodyContent">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            // Khởi tạo Select2
+            if (typeof $.fn.select2 !== 'undefined') {
+                $('.select2').select2();
+            } else {
+                console.error('Select2 không được tải');
+            }
+
+            // Khởi tạo DateRangePicker
+            if (typeof $.fn.daterangepicker !== 'undefined') {
+                $('#reservation').daterangepicker();
+            } else {
+                console.error('DateRangePicker không được tải');
+            }
+
+            // Mở modal khi click vào hình ảnh sản phẩm
+            $('body').on('click', '.imgproduct', function (e) {
+                e.preventDefault();
+                var proid = $(this).data("id");
+                if (!proid) {
+                    console.error('Không tìm thấy data-id trên phần tử .imgproduct');
+                    return;
+                }
+
+                // Sử dụng Ajax để tải nội dung vào modal
+                $.ajax({
+                    url: '/admin/ProductImage/Index',
+                    type: 'GET',
+                    data: { id: proid },
+                    success: function (data) {
+                        $('#modalBodyContent').html(data);
+                        $('#productModal').modal('show'); // Mở modal
+                    },
+                    error: function () {
+                        console.error('Không thể tải nội dung vào modal.');
+                    }
+                });
+            });
+
+            // Xóa các mục đã chọn
+            $('body').on('click', '#deleteMultiplies', function (e) {
+                e.preventDefault();
+                var str = "";
+                var checkbox = $(this).parents('.card').find('tr td input:checkbox');
+                var i = 0;
+                checkbox.each(function () {
+                    if (this.checked) {
+                        var _id = $(this).val();
+                        str += (i === 0 ? _id : "," + _id);
+                        i++;
+                    }
+                });
+                if (str.length > 0) {
+                    var conf = confirm('Bạn có muốn xóa các bản ghi này hay không?');
+                    if (conf === true) {
+                        $.ajax({
+                            url: '/admin/Products/deleteAll',
+                            type: 'POST',
+                            data: { ids: str },
+                            success: function (rs) {
+                                if (rs.success) {
+                                    location.reload();
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            // Checkbox Select All
+            $('body').on('change', '#SelectAll', function () {
+                var checkStatus = this.checked;
+                $(this).parents('.card-body').find('tr td input:checkbox').each(function () {
+                    this.checked = checkStatus;
+                });
+            });
+
+            // Xóa sản phẩm đơn lẻ
+            $('body').on('click', '.btnDelete', function (e) {
+                e.preventDefault();
+                var id = $(this).data("id");
+                if (!id) {
+                    console.error('Không có id cho nút xóa');
+                    return;
+                }
+                var conf = confirm('Bạn có muốn xóa bản ghi này không?');
+                if (conf === true) {
+                    $.ajax({
+                        url: '/admin/Products/delete',
+                        type: 'POST',
+                        data: { id: id },
+                        success: function (rs) {
+                            if (rs.success) {
+                                $('#trow_' + id).remove();
+                            } else {
+                                alert('Có lỗi xảy ra khi xóa sản phẩm.');
+                            }
+                        },
+                        error: function () {
+                            alert('Lỗi khi kết nối tới máy chủ.');
+                        }
+                    });
+                }
+            });
+
+            // Thay đổi trạng thái của sản phẩm (Home, Sale, Active)
+            $('body').on('click', '.btnHome, .btnSale, .btnActive', function (e) {
+                e.preventDefault();
+                var id = $(this).data("id");
+                var target = $(this);
+                var type = target.attr("class").split(' ')[0]; // Lấy class như btnHome, btnSale, btnActive
+                $.ajax({
+                    url: '/admin/Products/ChangeStatus',
+                    type: 'POST',
+                    data: { id: id, type: type },
+                    success: function (rs) {
+                        if (rs.success) {
+                            target.html(rs.newHtml);
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

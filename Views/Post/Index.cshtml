@@ -1,0 +1,68 @@
+﻿@model IEnumerable<ShopElectronic.Models.EntityFramework.Post>
+@{
+    ViewBag.Title = "Trang bài viết";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div id="breadcrumb" class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="breadcrumb-header">Bài viết - Sự kiện</h3>
+                <ul class="breadcrumb-tree">
+                    <li><a href="/">Trang chủ</a></li>
+                    <li class="active">Trang bài viết</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Danh sách bài viết -->
+<div class="container my-5">
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <!-- Hình ảnh -->
+                    @if (!string.IsNullOrEmpty(item.Image))
+                    {
+                        <img src="@Url.Content(item.Image)" class="card-img-top" alt="@item.Title" style="object-fit: cover; height: 200px;" />
+                    }
+
+                    <!-- Tiêu đề -->
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">
+                            @Html.ActionLink(item.Title, "Detail", new { id = item.Id })
+                        </h5>
+
+                        <!-- Mô tả -->
+                        <p class="card-text">@item.Description</p>
+
+                        <!-- Ngày tạo -->
+                        <p class="card-text mt-auto"><small class="text-muted">@item.CreateDate.ToString("dd/MM/yyyy")</small></p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Phân trang -->
+    <div class="pagination justify-content-center mt-4">
+        @if (ViewBag.CurrentPage > 1)
+        {
+            <a class="btn btn-outline-primary" href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1 })">Trước</a>
+        }
+
+        @for (var i = 1; i <= ViewBag.TotalPages; i++)
+        {
+            <a href="@Url.Action("Index", new { page = i })" class="btn btn-outline-primary @((i == ViewBag.CurrentPage) ? "active" : "")">@i</a>
+        }
+
+        @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+        {
+            <a class="btn btn-outline-primary" href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1 })">Sau</a>
+        }
+    </div>
+</div>

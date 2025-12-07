@@ -1,0 +1,30 @@
+﻿@model IEnumerable<ShopElectronic.Models.CartItems>
+
+@if (Model != null && Model.Any())
+{
+    var tongtien = decimal.Zero;
+    <div class="order-summary">
+        @foreach (var item in Model)
+        {
+            tongtien += item.TotalPrice;
+            <div class="order-products">
+                <div class="order-col">
+                    <div>@item.Quantity x @item.ProductName</div>
+                    <div>@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.TotalPrice, 0) đ</div>
+                </div>
+            </div>
+        }
+        <div class="order-col">
+            <div>Vận chuyển</div>
+            <div><strong>FREE</strong></div>
+        </div>
+        <div class="order-col">
+            <div><strong>TỔNG</strong></div>
+            <div><strong class="order-total">@ShopElectronic.Models.Common.FomatPath.FormatNumber(tongtien, 0) đ</strong></div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">Không có sản phẩm trong giỏ hàng!</div>
+}

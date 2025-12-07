@@ -1,0 +1,174 @@
+﻿@model IEnumerable<ShopElectronic.Models.EntityFramework.ProductImage>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/admin/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .glImage {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+    }
+
+        .glImage li {
+            display: inline-block;
+            position: relative;
+        }
+
+    .box-btn {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        text-align: center;
+    }
+</style>
+
+<!-- Main content -->
+<section class="content">
+    <div id="timeline">
+        <div class="row">
+            <div class="col-md-12 text-right">
+                <button type="button" class="btn btn-danger deleteAll" title="Xóa hết">Xóa hết</button>
+                <input type="file" name="img" id="img" accept="image/*" />
+            </div>
+            <div class="col-md-12">
+                <table class="table table-hover" id="tbAnhSanPham">
+                    <thead>
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th class="text-center">Ảnh</th>
+                            <th class="text-center">Ảnh đại diện</th>
+                            <th class="text-center">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbHtml">
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr id="trow_@item.Id">
+                                    <td class="text-center">@item.Id</td>
+                                    <td class="text-center"><img width="200" src="@item.Image" /></td>
+                                    <td class="text-center">
+                                        <input type="radio" data-id="@item.Id" name="rDefault" value="@item.Id" @(item.IsDefault ? "checked" : "") />
+                                    </td>
+                                    <td class="text-center"><a href="#" data-id="@item.Id" class="btn btn-sm btn-danger btnDelete">Xóa</a></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+                <input type="hidden" id="tCurrentId" value="0" />
+            </div>
+        </div>
+    </div>
+</section>
+<!-- /.content -->
+<!-- Include SweetAlert2 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/autoNumeric/1.9.26/autoNumeric.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Thêm ảnh mới
+        $('#img').change(function (event) {
+            var productId = @ViewBag.ProductID;
+            var formData = new FormData();
+            formData.append('productId', productId);
+            formData.append('img', event.target.files[0]);
+
+            $.ajax({
+                url: '@Url.Action("AddImage", "ProductImage", new { area = "admin" })',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (rs) {
+                    if (rs.Success) {
+                        window.location.reload();
+                    } else {
+                        Swal.fire('Lỗi', 'Không thể tải ảnh lên. Vui lòng thử lại.', 'error');
+                    }
+                }
+            });
+        });
+
+        // Xóa ảnh
+        $('body').on('click', '.btnDelete', function () {
+            var id = $(this).data('id');
+            Swal.fire({
+                title: 'Bạn có chắc chắn muốn xóa ảnh này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Có, xóa nó!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("Delete", "ProductImage", new { area = "admin" })',
+                        type: 'POST',
+                        data: { id: id },
+                        success: function (rs) {
+                            if (rs.success) {
+                                $('#trow_' + id).remove();
+                            } else {
+                                Swal.fire('Lỗi', 'Không thể xóa ảnh. Vui lòng thử lại.', 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        // Xóa tất cả ảnh
+        $('body').on('click', '.deleteAll', function () {
+            Swal.fire({
+                title: 'Bạn có chắc chắn muốn xóa tất cả ảnh của sản phẩm này?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Có, xóa hết!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("DeleteAll", "ProductImage", new { area = "admin" })',
+                        type: 'POST',
+                        data: { productId: @ViewBag.ProductID },
+                        success: function (rs) {
+                            if (rs.success) {
+                                location.reload();
+                            } else {
+                                Swal.fire('Lỗi', 'Không thể xóa tất cả ảnh. Vui lòng thử lại.', 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        // Đặt ảnh làm ảnh đại diện
+        $('input[name=rDefault]').change(function () {
+            var id = $(this).data('id');
+            $.ajax({
+                url: '@Url.Action("DefaultImage", "ProductImage", new { area = "admin" })',
+                type: 'POST',
+                data: { id: id },
+                success: function (data) {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        Swal.fire('Lỗi', 'Không thể đặt ảnh này làm ảnh đại diện. Vui lòng thử lại.', 'error');
+                    }
+                }
+            });
+        });
+    });
+</script>

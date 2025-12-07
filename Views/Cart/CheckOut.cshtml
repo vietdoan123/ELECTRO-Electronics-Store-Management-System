@@ -1,0 +1,250 @@
+﻿@model ShopElectronic.Models.OrderInfoViewModel
+@{
+    ViewBag.Title = "CheckOut";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .error {
+        font-size: small;
+        margin-top: 5px;
+        margin-left: 5px;
+        color: #DC3545;
+    }
+</style>
+
+<!-- BREADCRUMB -->
+<div id="breadcrumb" class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="breadcrumb-header">Thanh toán</h3>
+                <ul class="breadcrumb-tree">
+                    <li><a href="/">Trang chủ</a></li>
+                    <li class="active">Thanh toán</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /BREADCRUMB -->
+
+@if (ViewBag.CheckCart != null)
+{
+    <div class="section">
+        <div class="container">
+            <div class="row">
+                <div id="show_success"></div>
+
+                @using (Ajax.BeginForm("CheckOut", "Cart", new AjaxOptions
+                {
+                    HttpMethod = "POST",
+                    UpdateTargetId = "load_data",
+                    OnSuccess = "OnSuccessCO",
+                    OnFailure = "OnFailure",
+                    OnBegin = "OnBeginCO"
+                }, new { @id = "myForm" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="col-md-7 order-infor">
+                        <div class="billing-details">
+                            <div class="section-title">
+                                <h3 class="title">Thông tin khách hàng</h3>
+                            </div>
+                            <div class="form-group">
+                                <input class="input" type="text" name="CustomerName" placeholder="Họ và tên" required>
+                            </div>
+                            <div class="form-group">
+                                <input class="input" type="email" name="Email" placeholder="Email" required>
+                            </div>
+                            <div class="form-group">
+                                <input class="input" type="text" name="Address" placeholder="Địa chỉ" required>
+                            </div>
+                            <div class="form-group">
+                                <input class="input" type="tel" name="Phone" placeholder="Số điện thoại" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 order-details">
+                        <div class="section-title text-center">
+                            <h3 class="title">Đơn hàng</h3>
+                        </div>
+                        <div class="order-summary">
+                            <div class="order-col">
+                                <div><strong>Sản phẩm</strong></div>
+                                <div><strong>Thành tiền</strong></div>
+                            </div>
+                            @Html.Action("Show_Checkout_Items", "Cart")
+                        </div>
+                    </div>
+
+                    <div class="order-notes">
+                        <textarea class="input" placeholder="Ghi chú"></textarea>
+                    </div>
+
+                    <div class="payment-method">
+                        <div class="input-radio">
+                            <input type="radio" value="1" name="Payment" id="payment-1" checked>
+                            <label for="payment-1">
+                                <span></span>
+                                Thanh toán tiền mặt
+                            </label>
+                            <div class="caption">
+                                <p>Vui lòng gửi tiền thông qua shipper sau khi nhận được hàng.</p>
+                            </div>
+                        </div>
+                        <div class="input-radio">
+                            <input type="radio" name="Payment" id="payment-2" value="2">
+                            <label for="payment-2">
+                                <span></span>
+                                Chuyển khoản
+                            </label>
+                            <div class="caption">
+                                <h4><label>Chọn phương thức thanh toán:</label></h4>
+                                <h5>Cách 1: Chuyển hướng sang MoMo chọn phương thức thanh toán</h5>
+                                <div class="input-radio">
+                                    <input type="radio" name="TypePaymentVN" id="TypePaymentVN-0" value="0" checked />
+                                    <label for="TypePaymentVN-0">
+                                        <span></span>
+                                        Cổng thanh toán MoMo
+                                    </label>
+                                </div>
+                                <h5>Cách 2: Tách phương thức thanh toán tại site của Merchant</h5>
+                                <div class="input-radio">
+                                    <input type="radio" name="TypePaymentVN" id="TypePaymentVN-1" value="1" />
+                                    <label for="TypePaymentVN-1">
+                                        <span></span>
+                                        Thanh toán qua ứng dụng MoMo
+                                    </label>
+                                </div>
+                                <div class="input-radio">
+                                    <input type="radio" name="TypePaymentVN" id="TypePaymentVN-2" value="2" />
+                                    <label for="TypePaymentVN-2">
+                                        <span></span>
+                                        ATM-Tài khoản ngân hàng nội địa
+                                    </label>
+                                </div>
+                                <div class="input-radio">
+                                    <input type="radio" name="TypePaymentVN" id="TypePaymentVN-3" value="3" />
+                                    <label for="TypePaymentVN-3">
+                                        <span></span>
+                                        Thanh toán qua thẻ quốc tế
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group form-group-checkbox">
+                        @Html.CheckBoxFor(m => m.TermsAccepted, new { id = "terms" })
+                        <label for="terms">
+                            Tôi đồng ý với các <a href="#"><u>điều khoản</u></a> của cửa hàng
+                        </label>
+                        @Html.ValidationMessageFor(m => m.TermsAccepted, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group" id="load_send"></div>
+
+                    <button type="submit" class="primary-btn order-submit" id="btnCheckOut">
+                        Đặt hàng
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <label>Hiện tại bạn chưa có đơn hàng nào, vui lòng quay lại <a href="/san-pham">trang sản phẩm</a> để tiếp tục mua hàng.</label>
+    </div>
+}
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+@section scripts {
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#btnCheckOut').attr("disabled", true);
+
+            function toggleSubmitButton() {
+                const isFormValid = $('#myForm').valid();
+                const isPaymentSelected = $("input:radio[name='Payment']:checked").length > 0;
+                const isTermsAccepted = $('#terms').is(':checked');
+                $('#btnCheckOut').attr("disabled", !(isFormValid && isPaymentSelected && isTermsAccepted));
+            }
+
+            $('#myForm').on('change keyup', toggleSubmitButton);
+            $("input:radio[name='Payment']").change(toggleSubmitButton);
+            $('#terms').change(toggleSubmitButton);
+
+            $('#myForm').validate({
+                rules: {
+                    'CustomerName': { required: true },
+                    'Phone': { required: true },
+                    'Address': { required: true },
+                    'Email': { required: true, email: true },
+                    'Payment': {
+                        required: function () {
+                            return $("input[name='Payment']:checked").length === 0;
+                        }
+                    }
+                },
+                messages: {
+                    'CustomerName': 'Vui lòng nhập tên.',
+                    'Phone': 'Vui lòng nhập số điện thoại.',
+                    'Address': 'Vui lòng nhập địa chỉ.',
+                    'Email': 'Email của bạn chưa hợp lệ.',
+                    'Payment': 'Vui lòng chọn phương thức thanh toán.'
+                },
+                errorPlacement: function (error, element) {
+                    error.addClass("error");
+                    if (element.prop("name") === "Payment") {
+                        error.insertAfter(".payment-method");
+                    } else {
+                        error.insertAfter(element);
+                    }
+                },
+                success: function (label) {
+                    label.remove();
+                }
+            });
+
+            $('#myForm').submit(function (e) {
+                e.preventDefault(); // Ngăn hành động mặc định của form
+
+                if ($('#myForm').valid()) {
+                    const formData = $(this).serialize(); // Lấy dữ liệu từ form
+                    $.ajax({
+                        type: 'POST',
+                        url: $(this).attr('action'), // Địa chỉ đến phương thức CheckOut
+                        data: formData,
+                        success: function (response) {
+                            OnSuccessCO(response); // Gọi hàm xử lý phản hồi thành công
+                        },
+                        error: function () {
+                            OnFailure(); // Gọi hàm xử lý lỗi
+                        }
+                    });
+                } else {
+                    $('#myForm').validate().form(); // Kiểm tra lại và hiển thị thông báo lỗi
+                    alert('Vui lòng nhập đầy đủ thông tin và chọn phương thức thanh toán.'); // Thông báo lỗi tổng quát
+                }
+            });
+
+        function OnSuccessCO(response) {
+            if (response.success) {
+                // Chuyển hướng đến trang thành công
+                window.location.href = '@Url.Action("CheckOutSuccess", "Cart")';
+            } else {
+                $('#show_success').html("Đã xảy ra lỗi trong quá trình đặt hàng. Vui lòng thử lại.");
+            }
+        }
+
+        function OnFailure() {
+            $('#show_success').html("Bạn mua hàng thất bại! Xin vui lòng thử lại.");
+        }
+    });
+
+    </script>
+}

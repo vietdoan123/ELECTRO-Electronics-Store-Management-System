@@ -1,0 +1,150 @@
+﻿@using ShopElectronic.Models
+@model LoginViewModel
+@{
+    ViewBag.Title = "Đăng Nhập";
+}
+
+<style>
+    .btn-login {
+        width: 100%;
+        border-radius: 100px / 50px;
+        font-size: 15px;
+    }
+
+    .btn-form__submit {
+        cursor: pointer;
+        display: block;
+        border: .5px solid hsla(0,0%,46.7%,.5);
+        box-shadow: 0 4px 4px rgba(255,0,0,.2);
+        border-radius: 25px;
+        color: #fff;
+        padding: 12px 0;
+        font-size: 18px;
+    }
+
+    .form-control {
+        border: none !important;
+        background-color: #E9ECEF !important;
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+    }
+
+    label {
+        font-weight: 500;
+        display: block;
+        text-align: left; /* Ensure labels are aligned to the left */
+        font-size: 16px;
+        margin-bottom: 5px; /* Add some space below the label */
+    }
+
+    h3 {
+        font-size: 32px;
+        font-weight: bold;
+    }
+
+    .form-container {
+        width: 50%;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-group .input-group {
+        display: flex;
+        width: 100%;
+    }
+
+    .input-group-append button {
+        border: 1px solid #ced4da;
+        border-left: none;
+    }
+
+    .checkbox {
+        display: flex; /* Use flexbox for checkbox alignment */
+        align-items: center; /* Center align checkbox and label */
+    }
+
+        .checkbox input {
+            margin-right: 8px; /* Space between checkbox and label */
+        }
+</style>
+
+<div class="container text-center">
+    <img src="~/Content/assets/img/loginLogo.png" class="mt-2" style="width: 15%;" alt="Logo đăng nhập">
+    <h3 class="text-center mt-4">ĐĂNG NHẬP</h3>
+
+    <div class="form-container">
+        @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <!-- Username -->
+            <div class="form-group mt-4">
+                @Html.LabelFor(m => m.Email, new { @class = "control-label", style = "text-align: left;" }) <!-- Căn lề trái cho nhãn Email -->
+                <div>
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email hoặc số điện thoại", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group mt-2">
+                @Html.LabelFor(m => m.Password, new { @class = "control-label", style = "text-align: left;" }) <!-- Căn lề trái cho nhãn Password -->
+                <div class="input-group">
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Nhập mật khẩu", required = "required" })
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="button" onclick="togglePassword()">
+                            <i class="fa fa-eye" id="togglePasswordIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+            </div>
+
+            <!-- Remember Me -->
+            <div class="form-group mt-2" style="display: flex; align-items: center;">
+                @Html.CheckBoxFor(m => m.RememberMe, new { @id = "rememberMe", style = "margin-right: 5px;" }) <!-- Căn lề phải cho ô checkbox -->
+                @Html.LabelFor(m => m.RememberMe, new { @class = "control-label", style = "text-align: left;" }) <!-- Căn lề trái cho nhãn Remember Me -->
+            </div>
+
+
+            <!-- Submit button -->
+            <div class="form-group mt-4">
+                <button type="submit" class="btn btn-danger btn-login font-weight-bold btn-form__submit">ĐĂNG NHẬP</button>
+            </div>
+
+            <!-- Forgot password link -->
+            <div class="form-group">
+                <a class="float-right font-weight-bold" href="./ForgotPassword">Quên mật khẩu?</a>
+            </div>
+
+            <!-- Register link -->
+            <div class="form-group text-center mt-2">
+                <p class="font-weight-normal">Bạn chưa có tài khoản? <a class="font-weight-bold" href="./Register">Đăng ký ngay</a></p>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="Content/assets/js/jquery.min.js"></script>
+<script src="Content/assets/js/bootstrap.min.js"></script>
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById("Password");
+        const togglePasswordIcon = document.getElementById("togglePasswordIcon");
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            togglePasswordIcon.classList.remove("fa-eye");
+            togglePasswordIcon.classList.add("fa-eye-slash");
+        } else {
+            passwordInput.type = "password";
+            togglePasswordIcon.classList.remove("fa-eye-slash");
+            togglePasswordIcon.classList.add("fa-eye");
+        }
+    }
+</script>

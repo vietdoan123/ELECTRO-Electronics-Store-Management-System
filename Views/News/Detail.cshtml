@@ -1,0 +1,114 @@
+﻿@model ShopElectronic.Models.EntityFramework.News
+@{
+    ViewBag.Title = "Chi tiết bài viết";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <!-- Cột bên trái: Chi tiết bài viết -->
+        <div class="col-md-8">
+            <h1>@Model.Title</h1>
+            <p><small>Ngày đăng: @Model.CreateDate.ToString("dd/MM/yyyy")</small></p>
+            <div>
+                @if (!string.IsNullOrEmpty(Model.Image))
+                {
+                    <img src="@Url.Content(Model.Image)" alt="@Model.Title" class="img-fluid" />
+                }
+            </div>
+            <div>
+                <h4>Mô tả:</h4>
+                <p>@Model.Description</p>
+            </div>
+            <div>
+                <h4>Chi tiết:</h4>
+                @Html.Raw(@Model.Detail)
+            </div>
+        </div>
+
+        <!-- Cột bên phải: Bài viết liên quan -->
+        <div class="col-md-4">
+            <div class="related-news">
+                <h3>Bài viết liên quan</h3>
+                @if (ViewBag.RelatedNews != null)
+                {
+                    <div class="list-group">
+                        @foreach (var item in (IEnumerable<ShopElectronic.Models.EntityFramework.News>)ViewBag.RelatedNews)
+                        {
+                            <div class="list-group-item">
+                                @if (!string.IsNullOrEmpty(item.Image))
+                                {
+                                    <img src="@Url.Content(item.Image)" class="card-img-top" alt="@item.Title" style="object-fit: cover; height: 80px; width: 80px; float: left; margin-right: 15px;" />
+                                }
+                                <div class="media-body">
+                                    <h5 class="card-title">
+                                        @Html.ActionLink(item.Title, "Detail", "News", new { id = item.Id }, null)
+                                    </h5>
+                                    <p class="card-text">@item.Description</p>
+                                    <p class="card-text"><small class="text-muted">@item.CreateDate.ToString("dd/MM/yyyy")</small></p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    /* Cập nhật kiểu dáng của bài viết liên quan */
+    .related-news {
+        border: 1px solid #ddd;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+    }
+
+    .list-group-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #fff;
+    }
+
+        .list-group-item img {
+            object-fit: cover;
+            height: 80px;
+            width: 80px;
+            margin-right: 15px;
+        }
+
+        .list-group-item .media-body {
+            flex: 1;
+        }
+
+        .list-group-item .card-title {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .list-group-item .card-text {
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+    /* Các cột chia theo tỷ lệ */
+    .row {
+        display: flex;
+        flex-wrap: nowrap;
+    }
+
+    .col-md-8 {
+        flex: 8;
+    }
+
+    .col-md-4 {
+        flex: 4;
+    }
+
+</style>

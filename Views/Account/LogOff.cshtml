@@ -1,0 +1,49 @@
+﻿@{
+    ViewBag.Title = "Đăng xuất";
+}
+
+<div class="confirm-logout">
+    <h2 class="text-center">Xác nhận đăng xuất</h2>
+    <p class="text-center">Bạn có chắc chắn muốn đăng xuất không?</p>
+
+    @using (Html.BeginForm("LogOffConfirmed", "Account", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <div class="button-group text-center">
+            <button type="submit" class="btn btn-danger">Đăng Xuất</button>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">Hủy</a>
+        </div>
+    }
+</div>
+
+<style>
+    .confirm-logout {
+        max-width: 400px; /* Đảm bảo chiều rộng tối đa */
+        margin: 20px auto; /* Căn giữa với một khoảng cách trên và dưới */
+        padding: 20px;
+        border: 1px solid #ced4da; /* Đường viền mỏng */
+        border-radius: 5px; /* Bo góc nhẹ */
+        background-color: #f8f9fa; /* Màu nền nhẹ */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Bóng nhẹ cho khung */
+    }
+
+    h2 {
+        color: #dc3545; /* Màu đỏ cho tiêu đề */
+        margin-bottom: 15px; /* Khoảng cách dưới tiêu đề */
+    }
+
+    p {
+        color: #6c757d; /* Màu xám cho mô tả */
+        margin-bottom: 20px; /* Khoảng cách dưới mô tả */
+    }
+
+    .button-group {
+        display: flex; /* Sử dụng flexbox cho nút bấm */
+        justify-content: center; /* Căn giữa các nút */
+        gap: 10px; /* Khoảng cách giữa các nút */
+    }
+
+    .btn {
+        min-width: 100px; /* Đặt chiều rộng tối thiểu cho các nút */
+    }
+</style>

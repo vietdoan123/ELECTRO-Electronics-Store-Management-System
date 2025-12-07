@@ -1,0 +1,155 @@
+﻿@model PagedList.PagedList<ShopElectronic.Models.EntityFramework.Product>
+@using PagedList.Mvc;
+@using PagedList;
+
+<!-- BREADCRUMB -->
+<div id="breadcrumb" class="section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <ul class="breadcrumb-tree">
+                    <li><a href="/">Trang chủ</a></li>
+                    <li><a href="/san-pham">Tất cả</a></li>
+                    <li class="active">@ViewBag.CateName</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /BREADCRUMB -->
+<!-- SECTION -->
+<div class="section">
+    <div class="container">
+        <div class="row">
+            <!-- ASIDE -->
+            <div id="aside" class="col-md-3">
+                <!-- aside Widget -->
+                <div class="aside">
+                    <h3 class="aside-title">Phân loại</h3>
+                    @Html.Action("MenuLeft", "Menu", new { id = ViewBag.CateId })
+                </div>
+
+                <div class="aside">
+                    <h3 class="aside-title">Giá tiền <small>(Triệu VND)</small></h3>
+                    <div class="price-filter">
+                        <div id="price-slider"></div>
+                        <div class="input-number price-min">
+                            <input id="price-min" type="number" placeholder="Từ">
+                            <span class="qty-up">+</span>
+                            <span class="qty-down">-</span>
+                        </div>
+                        <span>-</span>
+                        <div class="input-number price-max">
+                            <input id="price-max" type="number" placeholder="Đến">
+                            <span class="qty-up">+</span>
+                            <span class="qty-down">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aside">
+                    <h3 class="aside-title">Bán chạy nhất</h3>
+                    @Html.Action("AllProductItemsSale", "Product", new { top = 0 })
+                </div>
+            </div>
+            <!-- /ASIDE -->
+            <!-- STORE -->
+            <div id="store" class="col-md-9">
+                <div class="store-filter clearfix">
+                    <div class="store-sort">
+                        <label>
+                            Sort By:
+                            <select class="input-select">
+                                <option value="0">Popular</option>
+                                <option value="1">Position</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Show:
+                            <select class="input-select">
+                                <option value="0">20</option>
+                                <option value="1">50</option>
+                            </select>
+                        </label>
+                    </div>
+                    <ul class="store-grid">
+                        <li class="active"><i class="fa fa-th"></i></li>
+                        <li><a href="#"><i class="fa fa-th-list"></i></a></li>
+                    </ul>
+                </div>
+
+                <div class="row">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var img = item.ProductImages.FirstOrDefault(x => x.IsDefault)?.Image ?? "/images/default.jpg"; // Default image
+                            <div class="col-md-4 col-xs-6">
+                                <div class="product">
+                                    <div class="product-img">
+                                        <img src="@img" alt="@item.Name">
+                                        <div class="product-label">
+                                            @if (item.PriceSale > 0)
+                                            {
+                                                <span class="sale">SALE</span>
+                                            }
+                                            @if (item.CreateDate > DateTime.Now.AddDays(-30))
+                                            {
+                                                <span class="new">NEW</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="product-body">
+                                        <p class="product-category">@item.ProductCategory.Title</p>
+                                        <h3 class="product-name">
+                                            <a href="/chi-tiet-san-pham/@item.Alias-prod@(item.Id)">@item.Name</a>
+                                        </h3>
+                                        <h4 class="product-price">
+                                            @if (item.PriceSale > 0)
+                                            {
+                                                @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.PriceSale, 0)
+                                                <del class="product-old-price">@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)</del>
+                                            }
+                                            else
+                                            {
+                                                @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)
+                                            }
+                                        </h4>
+                                        <div class="product-rating">
+                                            @for (int i = 0; i < 5; i++)
+                                            {
+                                                <i class="fa fa-star"></i>
+                                            }
+                                        </div>
+                                        <div class="product-btns">
+                                            <button class="add-to-wishlist">
+                                                <i class="fa fa-heart-o"></i><span class="tooltipp">Thêm vào yêu thích</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="add-to-cart">
+                                        <button class="add-to-cart-btn btnAddToCart" data-id="@item.Id">
+                                            <i class="fa fa-shopping-cart"></i> Thêm vào giỏ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clearfix visible-sm visible-xs"></div>
+                        }
+                    }
+                </div>
+
+                <div class="store-filter clearfix">
+                    <span class="store-qty">Hiển thị @Model.Count - @Model.PageCount sản phẩm</span>
+                    @Html.PagedListPager(Model, page => Url.Action("ProductsByCategory", new { page }), new PagedListRenderOptions
+                    {
+                        UlElementClasses = new[] { "store-pagination" }
+                    })
+                </div>
+            </div>
+            <!-- /STORE -->
+        </div>
+    </div>
+</div>
+<!-- /SECTION -->

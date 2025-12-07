@@ -1,0 +1,105 @@
+﻿@model IEnumerable<ShopElectronic.Models.EntityFramework.Product>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var item in Model)
+    {
+        var strImage = ""; // Đường dẫn đến hình ảnh mặc định
+        var img = item.ProductImages.FirstOrDefault(x => x.IsDefault);
+
+        // Nếu tìm thấy hình ảnh chính thức, gán nó cho strImage
+        if (img != null)
+        {
+            strImage = img.Image;
+        }
+
+
+        <div class="col-md-3 col-xs-6">
+            <div class="product">
+                <div class="product-img">
+                    <img src="@Url.Content(strImage)" alt="@item.Name" style="width:100%; height:auto;">
+                    <div class="product-label">
+                        @if (item.PriceSale > 0)
+                        {
+                            <span class="sale">SALE</span>
+                        }
+                        <span class="new">NEW</span>
+                    </div>
+                </div>
+                <div class="product-body">
+                    <p class="product-category">@item.ProductCategory.Title</p>
+                    <h3 class="product-name"><a href="/chi-tiet-san-pham/@item.Alias-prod@(item.Id)">@item.Name</a></h3>
+                    @if (item.PriceSale > 0)
+                    {
+                        <h4 class="product-price">
+                            @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.PriceSale, 0) <del class="product-old-price">@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)</del>
+                        </h4>
+                    }
+                    else
+                    {
+                        <h4 class="product-price">
+                            @ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0)
+                        </h4>
+                    }
+                    <div class="product-rating">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                    </div>
+                    <div class="product-btns">
+                        <button class="add-to-wishlist">
+                            <i class="fa fa-heart-o"></i><span class="tooltipp">add to wishlist</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="add-to-cart">
+                    <button class="add-to-cart-btn btnAddToCart" data-id="@item.Id">
+                        <i class="fa fa-shopping-cart"></i> thêm vào giỏ
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p>Không tìm thấy sản phẩm nào.</p>
+}
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>$(document).ready(function () {
+        function updateCartCount() {
+            $.ajax({
+                url: '/Cart/ShowCountNum',
+                type: 'GET',
+                success: function (data) {
+                    $('.qty').text(data.Count);
+                },
+                error: function () {
+                    console.error('Không thể lấy số lượng giỏ hàng');
+                }
+            });
+        }
+
+        updateCartCount();
+
+        $(document).on('click', '.add-to-cart-btn', function () {
+            var productId = $(this).data('id'); // Correcting the data attribute
+            addToCart(productId);
+        });
+
+        function addToCart(productId) {
+            $.ajax({
+                url: '/Cart/AddToCart',
+                type: 'POST',
+                data: { id: productId, quantity: 1 },
+                success: function () {
+                    updateCartCount();
+                },
+                error: function () {
+                    console.error('Không thể thêm sản phẩm vào giỏ hàng');
+                }
+            });
+        }
+    });</script>

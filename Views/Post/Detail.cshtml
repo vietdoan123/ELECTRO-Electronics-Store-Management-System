@@ -1,0 +1,28 @@
+﻿@model ShopElectronic.Models.EntityFramework.Post
+@{
+    ViewBag.Title = "Chi tiết bài viết";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>@Model.Title</h1>
+            <p><small>Ngày đăng: @Model.CreateDate.ToString("dd/MM/yyyy")</small></p>
+            <div>
+                @if (!string.IsNullOrEmpty(Model.Image))
+                {
+                    <img src="@Url.Content(Model.Image)" alt="@Model.Title" class="img-fluid" />
+                }
+            </div>
+            <div>
+                <h4>Mô tả:</h4>
+                <p>@Model.Description</p>
+            </div>
+            <div>
+                <h4>Chi tiết:</h4>
+                @Html.Raw(@Model.Detail)
+            </div>
+        </div>
+    </div>
+</div>

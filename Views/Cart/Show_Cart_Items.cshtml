@@ -1,0 +1,104 @@
+﻿@model IEnumerable<ShopElectronic.Models.CartItems>
+
+<table class="table table-responsive">
+    <tr class="text-center">
+        <th class="text-center">STT</th>
+        <th class="text-center">Ảnh sản phẩm</th>
+        <th class="text-center">Tên sản phẩm</th>
+        <th class="text-center">Danh mục</th>
+        <th class="text-center">Giá</th>
+        <th class="text-center" style="width:100px;">Số lượng</th>
+        <th class="text-center">Thành tiền</th>
+        <th class="text-center">Thao tác</th>
+    </tr>
+    @if (Model != null && Model.Any())
+    {
+        var i = 0;
+        decimal tongtien = 0;
+        foreach (var item in Model)
+        {
+            tongtien += item.TotalPrice;
+
+            <tr class="text-center" id="trow_@item.ProductId">
+                <td>@(i + 1)</td>
+                <td><img src="@item.ProductImg" width="60" /></td>
+                <td>
+                    <a href="/chi-tiet-san-pham/@item.Alias-prod@(item.ProductId)">
+                        @item.ProductName
+                    </a>
+                </td>
+                <td>@item.CategoryName</td>
+                <td class="text-center">@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.Price, 0) đ</td>
+                <td>
+                    <input type="number" name="idquantity" data-id="@item.ProductId" class="form-control text-center quantity-input" id="Quantity_@item.ProductId" value="@item.Quantity" min="1" />
+                </td>
+                <td class="text-center">@ShopElectronic.Models.Common.FomatPath.FormatNumber(item.TotalPrice, 2) đ</td>
+                <td>
+                    <a href="#" data-id="@item.ProductId" class="btn-lg btnDelete" title="Xóa sản phẩm"><i class='fa fa-trash text-danger'></i></a>
+                </td>
+            </tr>
+            i++;
+        }
+        <tr>
+            <th colspan="6" class="text-right"> <h4>Tổng giá:</h4> </th>
+            <th> <h4>@ShopElectronic.Models.Common.FomatPath.FormatNumber(tongtien, 0) VND</h4></th>
+            <th></th>
+        </tr>
+    }
+    else
+    {
+        <tr>
+            <th colspan="8">Không có sản phẩm trong giỏ hàng!!</th>
+        </tr>
+    }
+</table>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Xóa sản phẩm khỏi giỏ hàng
+        $(".btnDelete").click(function (e) {
+            e.preventDefault();
+            var productId = $(this).data("id");
+
+            $.ajax({
+                url: '/Cart/Delete', // API xóa sản phẩm
+                type: 'POST',
+                data: { id: productId },
+                success: function (result) {
+                    if (result.Success) {
+                        $('#trow_' + productId).remove(); // Xóa hàng khỏi bảng
+                        $('#load_data').load('/Cart/Show_Cart_Items'); // Cập nhật giỏ hàng
+                    } else {
+                        alert("Lỗi: " + result.msg);
+                    }
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra khi xóa sản phẩm.");
+                }
+            });
+        });
+
+        // Cập nhật số lượng sản phẩm
+        $(".quantity-input").change(function () {
+            var productId = $(this).data("id");
+            var quantity = $(this).val(); // Lấy số lượng mới
+
+            $.ajax({
+                url: '/Cart/UpdateQuantity',
+                type: 'POST',
+                data: { id: productId, quantity: quantity },
+                success: function (result) {
+                    if (result.Success) {
+                        $('#load_data').load('/Cart/Show_Cart_Items');
+                    } else {
+                        alert("Lỗi: " + result.msg);
+                    }
+                },
+                error: function () {
+                    alert("Có lỗi xảy ra khi cập nhật số lượng sản phẩm.");
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,114 @@
+﻿@model ShopElectronic.Models.EntityFramework.Menu
+
+@{
+    ViewBag.Title = "Add";
+    Layout = "~/Areas/admin/Views/Shared/_Layout.cshtml";
+}
+@section NavigationHeader {
+    <!-- Left navbar links -->
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="/admin/home" class="nav-link">Trang chủ</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="/admin/menu" class="nav-link">Menu</a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="#" class="nav-link">Thêm mới</a>
+        </li>
+    </ul>
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>Thêm mới danh sách Menu</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="#">Menu</a></li>
+                    <li class="breadcrumb-item active">Thêm mới</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- Main content -->
+<section class="content">
+
+    <!-- Default box -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="bs-stepper-content">
+                @using (Html.BeginForm("Add", "Menu", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true)
+
+                    <div id="logins-part" class="content active dstepper-block" role="tabpanel" aria-labelledby="logins-part-trigger">
+                        <!-- Tên menu -->
+                        <div class="form-group">
+                            <label for="menuTitle">Tên menu</label>
+                            @Html.TextBoxFor(x => x.Title, new { @class = "form-control", @placeholder = "Tên menu", @id = "menuTitle" })
+                            @Html.ValidationMessageFor(x => x.Title, null, new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Link -->
+                        <div class="form-group">
+                            <label for="menuLink">Link</label>
+                            @Html.TextBoxFor(x => x.Link, new { @class = "form-control", @id = "menuLink" })
+                            @Html.ValidationMessageFor(x => x.Link, null, new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Mô tả -->
+                        <div class="form-group">
+                            <label for="menuDescription">Mô tả</label>
+                            @Html.TextAreaFor(x => x.Description, new { @class = "form-control", @id = "menuDescription" })
+                        </div>
+
+                        <!-- Thứ tự -->
+                        <div class="form-group">
+                            <label for="menuPosition">Thứ tự</label>
+                            @Html.TextBoxFor(x => x.Position, new { @class = "form-control", @id = "menuPosition", @Value = "1" })
+                        </div>
+
+                        <!-- SEO Fields -->
+                        <div class="form-group">
+                            <label for="seoTitle">Seo Title</label>
+                            @Html.TextAreaFor(x => x.SeoTitle, new { @class = "form-control", @id = "seoTitle" })
+                        </div>
+                        <div class="form-group">
+                            <label for="seoDescription">Seo Description</label>
+                            @Html.TextAreaFor(x => x.SeoDescription, new { @class = "form-control", @id = "seoDescription" })
+                        </div>
+                        <div class="form-group">
+                            <label for="seoKeywords">Seo Keywords</label>
+                            @Html.TextAreaFor(x => x.SeoKeywords, new { @class = "form-control", @id = "seoKeywords" })
+                        </div>
+
+                        <!-- Hiển thị -->
+                        <div class="form-group form-check">
+                            <input type="checkbox" class="form-check-input" id="checkShow" checked="@Model.IsActive" />
+                            <label class="form-check-label" for="checkShow">Hiển thị</label>
+                        </div>
+
+                        <!-- Action buttons -->
+                        <div class="form-group">
+                            <a href="/admin/menu" class="btn btn-danger">Quay lại</a>
+                            <button type="submit" class="btn btn-success">Thêm mới</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card-footer">
+            <!-- Add any footer content if needed -->
+        </div>
+    </div>
+</section>

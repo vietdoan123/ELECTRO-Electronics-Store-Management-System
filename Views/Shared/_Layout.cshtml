@@ -1,0 +1,284 @@
+﻿@using ShopElectronic.Models.Common
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ShopElectronic - Trang chủ</title>
+
+    <!-- Google font -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,500,700" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link type="text/css" rel="stylesheet" href="~/Content/assets/css/bootstrap.min.css" />
+
+    <!-- Slick -->
+    <link type="text/css" rel="stylesheet" href="~/Content/assets/css/slick.css" />
+    <link type="text/css" rel="stylesheet" href="~/Content/assets/css/slick-theme.css" />
+
+    <!-- nouislider -->
+    <link type="text/css" rel="stylesheet" href="~/Content/assets/css/nouislider.min.css" />
+
+    <!-- Font Awesome Icon -->
+    <link rel="stylesheet" href="~/Content/assets/css/font-awesome.min.css">
+
+    <!-- Custom stylesheet -->
+    <link type="text/css" rel="stylesheet" href="~/Content/assets/css/style.css" />
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="~/Content/assets/styles/responsive.css">
+    @Scripts.Render("~/bundles/modernizr")
+    <script src="~/Content/assets/js/jquery.min.js"></script>
+    @Scripts.Render("~/bundles/jqueryval")
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header>
+        <!-- TOP HEADER -->
+        <div id="top-header">
+            <div class="container">
+                <ul class="header-links pull-left">
+                    <li><a href="#"><i class="fa fa-phone"></i> 0796739402</a></li>
+                    <li><a href="#"><i class="fa fa-envelope-o"></i> vanthintran52@gmail.com</a></li>
+                    <li><a href="#"><i class="fa fa-map-marker"></i> 123 Đường Công Nghệ</a></li>
+                </ul>
+                <ul class="header-links pull-right">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li><a href="@Url.Action("EditProfile", "Account")"><i class="fa fa-user-o"></i> Thông tin cá nhân</a></li>
+                        <li><a href="@Url.Action("ResetPassword", "Account")"><i class="fa fa-lock"></i> Đổi mật khẩu</a></li>
+                        <li><a href="@Url.Action("LogOff", "Account")"><i class="fa fa-sign-out"></i> Đăng xuất</a></li>
+                    }
+                    else
+                    {
+                        <li><a href="@Url.Action("Login", "Account")"><i class="fa fa-user-o"></i> Đăng nhập</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <!-- MAIN HEADER -->
+        <div id="header">
+            <div class="container">
+                <div class="row">
+                    <!-- LOGO -->
+                    <div class="col-md-3">
+                        <div class="header-logo">
+                            <a href="/" class="logo">
+                                <img src="~/Content/assets/img/logo.png" alt="Logo Tech Haven" style="max-width: 150px;">
+                            </a>
+                        </div>
+                    </div>
+                    <!-- /LOGO -->
+                    <!-- SEARCH BAR -->
+                    <div class="col-md-6">
+                        <div class="header-search">
+                            <form action="/Product/Search" method="get">
+                                <input class="input" name="query" placeholder="Tìm kiếm sản phẩm" required>
+                                <button type="submit" class="search-btn">Tìm kiếm</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- /SEARCH BAR -->
+                    <!-- ACCOUNT -->
+                    <div class="col-md-3 clearfix">
+                        <div class="header-ctn">
+                            <!-- Cart -->
+                            <div class="dropdown">
+                                <a href="/gio-hang">
+                                    <i class="fa fa-shopping-cart"></i>
+                                    <span>Giỏ hàng </span>
+                                    <div class="qty">0</div>
+                                </a>
+                                <div class="cart-dropdown">
+                                    <div class="cart-list">
+                                        <div class="product-widget">
+                                            <div class="product-img">
+                                                <img src="~/Content/assets/img/product01.png" alt="">
+                                            </div>
+                                            <div class="product-body">
+                                                <h3 class="product-name"><a href="#">Tên sản phẩm ở đây</a></h3>
+                                                <h4 class="product-price"><span class="qty">1x</span>$980.00</h4>
+                                            </div>
+                                            <button class="delete"><i class="fa fa-close"></i></button>
+                                        </div>
+
+                                        <div class="product-widget">
+                                            <div class="product-img">
+                                                <img src="~/Content/assets/img/product02.png" alt="">
+                                            </div>
+                                            <div class="product-body">
+                                                <h3 class="product-name"><a href="#">Tên sản phẩm ở đây</a></h3>
+                                                <h4 class="product-price"><span class="qty">3x</span>$980.00</h4>
+                                            </div>
+                                            <button class="delete"><i class="fa fa-close"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="cart-summary">
+                                        <small>3 Mặt hàng đã chọn</small>
+                                        <h5>TỔNG: $2940.00</h5>
+                                    </div>
+                                    <div class="cart-btns">
+                                        <a href="#">Giỏ hàng</a>
+                                        <a href="Users/CheckOut">Thanh toán <i class="fa fa-arrow-circle-right"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- /Cart -->
+                            <!-- Menu Toggle -->
+                            <div class="menu-toggle">
+                                <a href="#">
+                                    <i class="fa fa-bars"></i>
+                                    <span>Menu</span>
+                                </a>
+                            </div>
+                            <!-- /Menu Toggle -->
+                        </div>
+                    </div>
+                    <!-- /ACCOUNT -->
+                </div>
+            </div>
+        </div>
+        <!-- /MAIN HEADER -->
+    </header>
+    <!-- /HEADER -->
+    <!-- NAVIGATION -->
+    <nav id="navigation">
+        <div class="container">
+            <div id="responsive-nav">
+                <ul class="main-nav nav navbar-nav">
+                    @Html.Action("getMenu", "Menu")
+                </ul>
+            </div>
+        </div>
+    </nav>
+    @RenderBody()
+    <div id="newsletter" class="section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="newsletter">
+                        <p>Đăng ký <strong>THÔNG BÁO</strong></p>
+                        <form>
+                            <input class="input" type="email" placeholder="Nhập Email của bạn">
+                            <button class="newsletter-btn"><i class="fa fa-envelope"></i> Đăng ký</button>
+                        </form>
+                        <ul class="newsletter-follow">
+                            <li>
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                            </li>
+                            <li>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                            </li>
+                            <li>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                            </li>
+                            <li>
+                                <a href="#"><i class="fa fa-pinterest"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /NEWSLETTER -->
+    <!-- FOOTER -->
+    <footer id="footer">
+        <div class="section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Cửa hàng</h3>
+                            <p>Hỗ trợ đổi trả và bảo hành cho khách hàng tốt nhất</p>
+                            <ul class="footer-links">
+                                <li><a href="#"><i class="fa fa-map-marker"></i>123 Đường Công Nghệ</a></li>
+                                <li><a href="#"><i class="fa fa-phone"></i>0796739402</a></li>
+                                <li><a href="#"><i class="fa fa-envelope-o"></i>vanthintran52@gmail.com</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Sản phẩm</h3>
+                            <ul class="footer-links">
+                                @Html.Action("MenuLeft", "Menu")
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="clearfix visible-xs"></div>
+
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Thông tin</h3>
+                            <ul class="footer-links">
+                                <li><a href="#">Chính sách đổi trả</a></li>
+                                <li><a href="#">Chính sách bảo mật</a></li>
+                                <li><a href="#">Điều khoản dịch vụ</a></li>
+                                <li><a href="#">Liên hệ</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-xs-6">
+                        <div class="footer">
+                            <h3 class="footer-title">Tài khoản</h3>
+                            <ul class="footer-links">
+                                <li><a href="Users/CheckOut">Thanh toán</a></li>
+                                <li><a href="#">Đơn hàng của tôi</a></li>
+                                <li><a href="#">Thông tin cá nhân</a></li>
+                                <li><a href="#">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bottom-footer" class="section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <div class="footer-copyright">
+                            <span>© 2024 ShopElectronic. Tất cả các quyền được bảo lưu.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- /FOOTER -->
+    <!-- jQuery Plugins -->
+    <script src="~/Content/assets/js/bootstrap.min.js"></script>
+    <script src="~/Content/assets/js/slick.min.js"></script>
+    <script src="~/Content/assets/js/nouislider.min.js"></script>
+    <script src="~/Content/assets/js/jquery.zoom.min.js"></script>
+    <script src="~/Content/assets/js/main.js"></script>
+    @RenderSection("scripts", required: false)
+
+    <style>
+        #top-header {
+            background: linear-gradient(90deg, #1a4c6d, #1f3e59, #0d3550, #0a2f47, #314b2f, #4b6f2c, #263238);
+        }
+
+        #header {
+            background: linear-gradient(90deg, #bbdefb, #64b5f6, #2196f3, #0d47a1);
+        }
+
+        #footer {
+            background: linear-gradient(90deg, #1b2735, #2c3e50, #34495e, #1b2735);
+        }
+        #bottom-footer {
+            background: linear-gradient(90deg, #4e342e, #6d4c41, #a1887f, #6d4c41, #4e342e);
+        }
+
+    </style>
+
+</body>
+
+</html>
